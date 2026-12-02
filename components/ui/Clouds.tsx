@@ -5,7 +5,7 @@ import React from 'react'
 
 const Clouds = () => {
     return (
-        <div className="h-[180dvh] lg:h-[100dvh] p-4 max-w-[1920px] mx-auto w-full items-center justify-center overflow-hidden absolute top-0 inset-0 size-full -z-10 hidden dark:flex" >
+        <div className="h-[180dvh] lg:h-[100dvh] p-4 max-w-[1920px] mx-auto w-full items-center justify-center overflow-hidden fixed top-0 inset-0 size-full -z-10 flex dark:hidden pointer-events-none" >
             <Image
                 src="/elipse.svg"
                 alt="elipse"

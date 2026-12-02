@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
-    // Avoid TimeoutError when optimizing slow remote images (e.g. NASA APOD)
     imgOptTimeoutInSeconds: 30,
   },
   images: {
@@ -11,9 +10,6 @@ const nextConfig = {
         hostname: "**",
       },
     ],
-  },
-  typescript: {
-    ignoreBuildErrors: true,
   },
 };
 

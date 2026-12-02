@@ -1,12 +1,13 @@
-'use client'
-import { useCallback, useEffect, useRef } from "react";
+"use client";
 
+import { useCallback, useEffect, useRef } from "react";
+import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const morphTime = 1.5;
 const cooldownTime = 3;
 
-const useMorphingText = (texts: string[]) => {
+const useMorphingText = (texts: string[], disabled: boolean) => {
   const textIndexRef = useRef(0);
   const morphRef = useRef(0);
   const cooldownRef = useRef(0);
@@ -30,7 +31,7 @@ const useMorphingText = (texts: string[]) => {
       current1.textContent = texts[textIndexRef.current % texts.length];
       current2.textContent = texts[(textIndexRef.current + 1) % texts.length];
     },
-    [texts],
+    [texts]
   );
 
   const doMorph = useCallback(() => {
@@ -63,6 +64,7 @@ const useMorphingText = (texts: string[]) => {
   }, []);
 
   useEffect(() => {
+    if (disabled) return;
     let animationFrameId: number;
 
     const animate = () => {
@@ -82,7 +84,7 @@ const useMorphingText = (texts: string[]) => {
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [doMorph, doCooldown]);
+  }, [disabled, doMorph, doCooldown]);
 
   return { text1Ref, text2Ref };
 };
@@ -93,11 +95,21 @@ interface MorphingTextProps {
 }
 
 const Texts: React.FC<Pick<MorphingTextProps, "texts">> = ({ texts }) => {
-  const { text1Ref, text2Ref } = useMorphingText(texts);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const { text1Ref, text2Ref } = useMorphingText(texts, prefersReducedMotion);
+
+  if (prefersReducedMotion) {
+    return (
+      <span className="w-full inline-block">
+        {texts[0] ?? ""}
+      </span>
+    );
+  }
+
   return (
     <>
       <span
-        className=" w-full inline-block inset-x-0 top-0 m-auto"
+        className="w-full inline-block inset-x-0 top-0 m-auto"
         ref={text1Ref}
       />
       <span
@@ -125,16 +137,22 @@ const SvgFilters: React.FC = () => (
   </svg>
 );
 
-const MorphingText: React.FC<MorphingTextProps> = ({ texts, className }) => (
-  <div
-    className={cn(
-      "[filter:url(#threshold)_blur(0.6px)] w-full text-lg leading-none text-center relative font-sans font-bold max-w-screen-md mx-auto",
-      className,
-    )}
-  >
-    <Texts texts={texts} />
-    <SvgFilters />
-  </div>
-);
+const MorphingText: React.FC<MorphingTextProps> = ({ texts, className }) => {
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  return (
+    <div
+      className={cn(
+        prefersReducedMotion
+          ? "w-full text-lg leading-none relative font-sans font-bold max-w-screen-md mx-auto"
+          : "[filter:url(#threshold)_blur(0.6px)] w-full text-lg leading-none text-center relative font-sans font-bold max-w-screen-md mx-auto",
+        className
+      )}
+    >
+      <Texts texts={texts} />
+      {!prefersReducedMotion && <SvgFilters />}
+    </div>
+  );
+};
 
 export default MorphingText;

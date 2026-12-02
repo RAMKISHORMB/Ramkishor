@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
 import React from "react";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Selected work and projects by Deehan Paul — web apps, AI tools, and full-stack platforms built with Next.js, TypeScript, and modern design systems.",
+    "Engineering projects by RAMKISHOR M B: ForgeSight, CLAVE, RHYTHM — TRACE, FraudGuard, BioChemX, and RoboTraverse.",
+  ...(siteUrl ? { alternates: { canonical: "/projects" } } : {}),
   openGraph: {
-    title: "Projects | Deehan Paul",
+    title: "Projects | RAMKISHOR M B",
     description:
-      "Selected work and projects by Deehan Paul — web apps, AI tools, and full-stack platforms.",
-    images: ["/assets/deehan.jpg"],
+      "AI, Robotics, Biomedical Signal Processing, and Embedded Systems projects by RAMKISHOR M B.",
+    images: ["/opengraph-image"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Projects | Deehan Paul",
+    title: "Projects | RAMKISHOR M B",
     description:
-      "Selected work and projects by Deehan Paul — web apps, AI tools, and full-stack platforms.",
-    images: ["/assets/deehan.jpg"],
+      "AI, Robotics, Biomedical Signal Processing, and Embedded Systems projects by RAMKISHOR M B.",
+    images: ["/opengraph-image"],
   },
 };
 

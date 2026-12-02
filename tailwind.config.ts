@@ -22,16 +22,21 @@ const config: Config = {
         bold: "900",
       },
       boxShadow: {
-        "custom-all": "0 3px 13px 0px #00000020", // Custom shadow in all directions
+        "custom-all": "0 3px 13px 0px #00000020",
+        "navy-glow": "0 0 40px -15px rgba(56, 189, 248, 0.25)",
       },
       colors: {
-        "dark-1": "#111010",
-        "dark-2": "#9CA3AF",
-        "dark-3": "#27272A",
-        "dark-4": "#1F1F22",
-        "dark-5": "#D4D4D8",
-        red: "#ff0000",
-        green: "#00ff00",
+        "navy-950": "#070B14",
+        "navy-900": "#0B1120",
+        "navy-850": "#0F172A",
+        "navy-800": "#151F32",
+        "electric-blue": "#3B82F6",
+        "electric-cyan": "#06B6D4",
+        "dark-1": "#070B14",
+        "dark-2": "#94A3B8",
+        "dark-3": "#1E293B",
+        "dark-4": "#0F172A",
+        "dark-5": "#CBD5E1",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -80,7 +85,7 @@ const config: Config = {
       },
       animation: {
         ripple: "ripple var(--duration,3s) ease calc(var(--i, 0)*.2s) infinite",
-        "spin-slow": "spin 1.3s linear infinite",
+        "spin-slow": "spin 4s linear infinite",
       },
       keyframes: {
         ripple: {
@@ -88,7 +93,7 @@ const config: Config = {
             transform: "translate(-50%, -50%) scale(1)",
           },
           "50%": {
-            transform: "translate(-50%, -50%) scale(0.9)",
+            transform: "translate(-50%, -50%) scale(0.92)",
           },
         },
       },

@@ -1,40 +1,37 @@
 "use client";
-import React, {
-  useEffect,
-  useRef,
-  useState,
-  createContext,
-  useContext,
-} from "react";
+
+import React, { useEffect, useState, createContext } from "react";
 import { IconArrowNarrowLeft, IconArrowNarrowRight } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Image, { ImageProps } from "next/image";
-import { useOutsideClick } from "@/hooks/use-outside-click";
 import Link from "next/link";
 import { ArrowTopRightIcon, GitHubLogoIcon } from "@radix-ui/react-icons";
-import { FlickeringGrid } from "../magicui/flickering-grid";
+import ProjectVisual from "../FeaturedProjects/ProjectVisual";
 
 interface CarouselProps {
-  items: JSX.Element[];
+  items: React.ReactElement[];
   initialScroll?: number;
 }
 
-type Card = {
-  src: string;
+export type CarouselCardData = {
+  slug?: string;
+  src?: string;
   title: string;
   category: string;
-  link: string;
+  summary?: string;
+  link?: string;
+  linkLabel?: string;
   github?: string;
   tags?: string[];
-  content: React.ReactNode;
+  featured?: boolean;
 };
 
 export const CarouselContext = createContext<{
   onCardClose: (index: number) => void;
   currentIndex: number;
 }>({
-  onCardClose: () => { },
+  onCardClose: () => {},
   currentIndex: 0,
 });
 
@@ -43,12 +40,13 @@ export const Carousel = ({ items, initialScroll = 0 }: CarouselProps) => {
   const [canScrollLeft, setCanScrollLeft] = React.useState(false);
   const [canScrollRight, setCanScrollRight] = React.useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const checkScrollability = React.useCallback(() => {
     if (carouselRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } = carouselRef.current;
       setCanScrollLeft(scrollLeft > 0);
-      setCanScrollRight(scrollLeft < scrollWidth - clientWidth);
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 2);
     }
   }, []);
 
@@ -61,20 +59,24 @@ export const Carousel = ({ items, initialScroll = 0 }: CarouselProps) => {
 
   const scrollLeft = () => {
     if (carouselRef.current) {
-      carouselRef.current.scrollBy({ left: -300, behavior: "smooth" });
+      carouselRef.current.scrollBy({ left: -340, behavior: "smooth" });
     }
   };
 
   const scrollRight = () => {
     if (carouselRef.current) {
-      carouselRef.current.scrollBy({ left: 300, behavior: "smooth" });
+      carouselRef.current.scrollBy({ left: 340, behavior: "smooth" });
     }
+  };
+
+  const isMobile = () => {
+    return typeof window !== "undefined" && window.innerWidth < 768;
   };
 
   const handleCardClose = (index: number) => {
     if (carouselRef.current) {
-      const cardWidth = isMobile() ? 230 : 384; // (md:w-96)
-      const gap = isMobile() ? 4 : 8;
+      const cardWidth = isMobile() ? 256 : 416;
+      const gap = 28;
       const scrollPosition = (cardWidth + gap) * (index + 1);
       carouselRef.current.scrollTo({
         left: scrollPosition,
@@ -84,70 +86,76 @@ export const Carousel = ({ items, initialScroll = 0 }: CarouselProps) => {
     }
   };
 
-  const isMobile = () => {
-    return window && window.innerWidth < 768;
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      scrollLeft();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollRight();
+    }
   };
 
   return (
     <CarouselContext.Provider
       value={{ onCardClose: handleCardClose, currentIndex }}
     >
-      <div className="relative w-full ">
+      <div
+        className="relative w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400 rounded-3xl"
+        role="region"
+        aria-label="Engineering projects carousel"
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+      >
         <div
-          className="flex w-full overflow-x-scroll overscroll-x-auto md:py-5 scroll-smooth [scrollbar-width:none "
+          className="flex w-full overflow-x-scroll overscroll-x-auto md:py-5 scroll-smooth no-scrollbar"
           ref={carouselRef}
           onScroll={checkScrollability}
         >
           <div
             className={cn(
-              "absolute right-0  z-[1000] h-auto  w-[5%] overflow-hidden bg-gradient-to-l"
-            )}
-          ></div>
-
-          <div
-            className={cn(
-              "flex flex-row justify-start gap-7 pl-4 my-3",
-              "max-w-7xl mx-auto" // remove max-w-4xl if you want the carousel to span the full width of its container
+              "flex flex-row justify-start gap-6 pl-4 my-3",
+              "max-w-7xl mx-auto"
             )}
           >
             {items.map((item, index) => (
               <motion.div
-                initial={{
-                  opacity: 0,
-                  y: 20,
-                }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                 animate={{
                   opacity: 1,
                   y: 0,
                   transition: {
-                    duration: 0.5,
-                    delay: 0.2 * index,
+                    duration: prefersReducedMotion ? 0 : 0.35,
+                    delay: prefersReducedMotion ? 0 : 0.06 * index,
                     ease: "easeOut",
-                    once: true,
                   },
                 }}
                 key={"card" + index}
-                className="last:pr-[5%] md:last:pr-[33%] rounded-3xl"
+                className="last:pr-[5%] md:last:pr-[10%] rounded-3xl"
               >
                 {item}
               </motion.div>
             ))}
           </div>
         </div>
-        <div className="flex justify-end gap-2  absolute -top-8 max-md:-top-10 right-3 ">
+        <div className="flex justify-end gap-2 absolute -top-11 right-3">
           <button
-            className="relative z-0 h-10 w-10 rounded-full bg-gray-100  dark:bg-white flex items-center justify-center disabled:opacity-50 max-sm:size-10"
+            type="button"
+            aria-label="Scroll projects left"
+            className="relative z-40 h-10 w-10 rounded-full bg-white dark:bg-navy-850 border border-slate-200 dark:border-blue-500/25 flex items-center justify-center disabled:opacity-40 transition-colors hover:border-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             onClick={scrollLeft}
             disabled={!canScrollLeft}
           >
-            <IconArrowNarrowLeft className="h-6 w-6 text-gray-500 dark:text-dark-1" />
+            <IconArrowNarrowLeft className="h-5 w-5 text-slate-700 dark:text-cyan-300" />
           </button>
           <button
-            className="relative z-40 h-10 w-10 rounded-full bg-gray-100 dark:bg-white dark:text-white flex items-center justify-center disabled:opacity-50 max-sm:size-10"
+            type="button"
+            aria-label="Scroll projects right"
+            className="relative z-40 h-10 w-10 rounded-full bg-white dark:bg-navy-850 border border-slate-200 dark:border-blue-500/25 flex items-center justify-center disabled:opacity-40 transition-colors hover:border-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             onClick={scrollRight}
             disabled={!canScrollRight}
           >
-            <IconArrowNarrowRight className="h-6 w-6 text-gray-500 dark:text-dark-1" />
+            <IconArrowNarrowRight className="h-5 w-5 text-slate-700 dark:text-cyan-300" />
           </button>
         </div>
       </div>
@@ -157,102 +165,90 @@ export const Carousel = ({ items, initialScroll = 0 }: CarouselProps) => {
 
 export const Card = ({
   card,
-  index,
-  layout = false,
 }: {
-  card: Card;
-  index: number;
+  card: CarouselCardData;
+  index?: number;
   layout?: boolean;
 }) => {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { onCardClose } = useContext(CarouselContext);
-
-  const handleClose = React.useCallback(() => {
-    setOpen(false);
-    onCardClose(index);
-  }, [index, onCardClose]);
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        handleClose();
-      }
-    }
-
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, handleClose]);
-
-  useOutsideClick(containerRef, handleClose);
-
-  const handleOpen = () => {
-    setOpen(true);
-  };
-
   return (
-    <motion.button
-      layoutId={layout ? `card-${card.title}` : undefined}
-      onClick={handleOpen}
-      className="rounded-3xl h-[20rem] z-30 w-64 md:h-[35rem] md:w-[26rem] overflow-hidden flex flex-col items-start justify-start relative transition-all  duration-500 group p-1.5  bg-white/5 dark:bg-white/30"
-    >
-      <div className="size-full rounded-2xl bg-dark-1 dark:bg-white/80 relative overflow-hidden">
-        <FlickeringGrid width={1000} height={2000} className="size-full absolute -z-0" />
-        {/* <div className="absolute bg-[radial-gradient(circle_400px_at_center,_var(--tw-gradient-stops))] from-white -top-[40%]  to-white/0 w-full h-[110%] -z-0"></div> */}
-
-        {/* <div className="absolute h-full top-0 inset-x-0 bg-gradient-to-b from-black/50 via-transparent to-transparent z-30 pointer-events-none" /> */}
-        <Link href={card.link} target="_blank">
-          <div className="relative z-10 px-8 pt-8 ">
-            <motion.p
-              layoutId={layout ? `category-${card.category}` : undefined}
-              className="  text-sm md:text-base font-medium max-sm:font-bold font-glancyr text-left"
-            >
-              {card.category}
-            </motion.p>
-            <motion.p
-              layoutId={layout ? `title-${card.title}` : undefined}
-              className=" text-xl md:text-3xl font-semibold max-w-xs text-left [text-wrap:balance] font-glancyr700 mt-2 max-sm:font-bold"
-            >
-              {card.title}
-            </motion.p>
-          </div>
-        </Link>
-          <Link href={card.link} target="_blank">
-            <BlurImage
-              src={card.src}
-              alt={card.title}
-              fill
-              className="object-cover absolute inset-0 size-full z-0"
-            />
-          </Link>
-        <div className="z-[30] absolute bottom-7  flex w-full items-center justify-start flex-wrap gap-2 px-5 max-sm:px-3">
-          {card.tags &&
-            card.tags?.length > 0 &&
-            card.tags.map((tag, idx) => (
-              <div
-                key={idx}
-                className="bg-white/70 text-black flex items-center justify-center px-2 rounded-lg font-bold border border-dark-4 max-sm:text-xs "
-              >
-                {tag}
-              </div>
-            ))}
-        </div>
-        {card.github && (
-          <Link href={card.github} target="_blank" className="z-30  absolute left-8 top-28">
-            <div className="w-max px-3 py-1 rounded-full my-2 text-dark-1 bg-white font-bold border border-dark-4 text-lg flex items-center justify-center gap-1 -translate-x-28 group-hover:translate-x-0 opacity-0 scale-[0.2] group-hover:scale-100 group-hover:opacity-100 transition-all duration-500">
-              <GitHubLogoIcon className="size-8" />{" "}
-              <ArrowTopRightIcon className="hover:rotate-45 size-7 transition-all" />
-            </div>
-          </Link>
+    <article className="rounded-3xl h-[27rem] w-72 md:h-[32rem] md:w-[25rem] overflow-hidden flex flex-col justify-between relative transition-all duration-300 group p-1.5 bg-slate-200/80 dark:bg-blue-500/15 border border-slate-200 dark:border-blue-500/25 hover:border-cyan-400/60">
+      <div className="size-full rounded-2xl bg-white dark:bg-navy-900 relative overflow-hidden flex flex-col justify-between p-5 sm:p-6">
+        {card.src && (
+          <BlurImage
+            src={card.src}
+            alt={card.title}
+            fill
+            className="object-cover absolute inset-0 size-full z-0 opacity-20"
+          />
         )}
+
+        <div className="relative z-10 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-mono uppercase tracking-wider text-blue-600 dark:text-cyan-400 font-semibold">
+              {card.category}
+            </p>
+            {card.featured && (
+              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-cyan-300 border border-blue-500/30 dark:border-cyan-400/30">
+                Flagship
+              </span>
+            )}
+          </div>
+
+          {card.slug && <ProjectVisual slug={card.slug} compact />}
+
+          <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white font-glancyr700 leading-tight">
+            {card.title}
+          </h3>
+
+          {card.summary && (
+            <p className="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-4">
+              {card.summary}
+            </p>
+          )}
+        </div>
+
+        <div className="relative z-10 space-y-3.5">
+          {card.tags && card.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {card.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-navy-800/90 text-slate-700 dark:text-cyan-100 border border-slate-200 dark:border-blue-500/25"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 pt-2 border-t border-slate-200/80 dark:border-blue-500/20">
+            {card.github && (
+              <Link
+                href={card.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-white dark:bg-navy-800 dark:text-cyan-200 border border-transparent dark:border-cyan-400/30 hover:bg-blue-600 dark:hover:bg-blue-600/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              >
+                <GitHubLogoIcon className="size-3.5" />
+                <span>GitHub</span>
+                <ArrowTopRightIcon className="size-3.5" />
+              </Link>
+            )}
+            {card.link && (
+              <Link
+                href={card.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              >
+                <span>{card.linkLabel ?? "Project Demo"}</span>
+                <ArrowTopRightIcon className="size-3.5" />
+              </Link>
+            )}
+          </div>
+        </div>
       </div>
-    </motion.button>
+    </article>
   );
 };
 
@@ -278,8 +274,7 @@ export const BlurImage = ({
       height={height}
       loading="lazy"
       decoding="async"
-      blurDataURL={typeof src === "string" ? src : undefined}
-      alt={alt ? alt : "Background of a beautiful view"}
+      alt={alt ? alt : "Project visual"}
       {...rest}
     />
   );

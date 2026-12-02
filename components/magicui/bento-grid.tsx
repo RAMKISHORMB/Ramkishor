@@ -2,7 +2,13 @@
 
 import { ReactNode, useRef, useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  type HTMLMotionProps,
+} from "framer-motion";
 
 const BentoGrid = ({
   children,
@@ -37,23 +43,24 @@ const useIsMobile = () => {
   return isMobile;
 };
 
+interface BentoCardProps {
+  className?: string;
+  background: ReactNode;
+  initial?: HTMLMotionProps<"div">["initial"];
+  animate?: HTMLMotionProps<"div">["animate"];
+  transition?: HTMLMotionProps<"div">["transition"];
+  whileHover?: HTMLMotionProps<"div">["whileHover"];
+}
+
 const BentoCard = ({
   className,
   background,
   initial,
   animate,
   transition,
-  whileHover
-}: {
-  className: string;
-  initial: object;
-  animate: object;
-  transition: object;
-  background: ReactNode;
-  whileHover?: object;
-}) => {
-  const constraintsRef = useRef(null);
-  const [, setIsDragging] = useState(false);
+  whileHover,
+}: BentoCardProps) => {
+  const constraintsRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
   const x = useMotionValue(0);
@@ -65,12 +72,10 @@ const BentoCard = ({
 
   const scale = useTransform(
     [springX, springY],
-    ([latestX, latestY]) => 1 - Math.abs(latestX + latestY) / 10000
+    ([latestX, latestY]: number[]) => 1 - Math.abs(latestX + latestY) / 10000
   );
 
-  const handleDragStart = () => setIsDragging(true);
   const handleDragEnd = () => {
-    setIsDragging(false);
     springX.set(0);
     springY.set(0);
   };
@@ -80,33 +85,23 @@ const BentoCard = ({
       ref={constraintsRef}
       drag={!isMobile}
       dragConstraints={isMobile ? false : constraintsRef}
-      dragElastic={isMobile ? false : 0.6}
+      dragElastic={isMobile ? false : 0.4}
       dragMomentum={false}
-      onDragStart={isMobile ? undefined : handleDragStart}
       onDragEnd={isMobile ? undefined : handleDragEnd}
       style={isMobile ? undefined : { x: springX, y: springY, scale }}
       whileHover={whileHover}
-      role="button"
-      tabIndex={0}
-      aria-label="Draggable element"
       initial={initial}
       animate={animate}
       transition={transition}
       className={cn(
-        "relative flex w-full rounded-xl border dark:border-dark-5 border-dark-3",
-        "transform-gpu bg-dark-1 [box-shadow:0_0px_60px_-20px_#ffffff1f_inset] dark:[box-shadow:3px_3px_40px_5px_#c6c6c635_inset] cursor-grab",
-        "dark:bg-white",
+        "relative flex w-full rounded-2xl border border-slate-200/90 dark:border-blue-500/20",
+        "transform-gpu bg-white/90 dark:bg-navy-900/90 backdrop-blur-md",
+        "shadow-sm dark:shadow-[0_0_40px_-20px_rgba(6,182,212,0.22)]",
+        "transition-colors duration-300",
         className
       )}
     >
       <div className="w-full h-full">{background}</div>
-
-      <div
-        className={cn(
-          "pointer-events-none h-0 absolute bottom-0 flex w-full translate-y-10 transform-gpu flex-row items-center p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100"
-        )}
-      ></div>
-      <div className="pointer-events-none h-0 absolute inset-0 transform-gpu transition-all duration-300 group-hover:bg-neutral-800/10" />
     </motion.div>
   );
 };

@@ -1,5 +1,5 @@
 {
-  "name": "millenials",
+  "name": "ramkishor-portfolio",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -23,12 +23,14 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwind-merge": "^2.6.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "^16.1.6",
     "postcss": "^8.5.8",

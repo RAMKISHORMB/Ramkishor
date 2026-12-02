@@ -1,13 +1,12 @@
-
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { MotionProvider } from "@/components/theme/motion-provider";
 import { cn } from "@/lib/utils";
 import { Space_Grotesk } from "next/font/google";
 import GridPattern from "@/components/magicui/animated-grid-pattern";
 import { Analytics } from "@vercel/analytics/next";
-import Clouds from "@/components/ui/Clouds";
 
 const Glancyr = localFont({
   src: "./fonts/glancyr.ttf",
@@ -27,40 +26,40 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-spaceGrotesk",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+
 export const metadata: Metadata = {
+  ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } } : {}),
   title: {
-    default: "Deehan Paul — Portfolio",
-    template: "%s | Deehan Paul",
+    default: "RAMKISHOR M B — AI, Robotics & Embedded Systems Engineer",
+    template: "%s | RAMKISHOR M B",
   },
-  description: "Deehan Paul — Full-stack developer building modern and end-to-end experiences.",
-  metadataBase: new URL('https://deehan.vercel.app/'),
-  authors: [{ name: "Deehan Paul" }],
+  description:
+    "Portfolio of RAMKISHOR M B — B.Tech CSE (Medical Engineering) at SRM Institute of Science & Technology, Trichy (CGPA 9.54/10). Focus in AI, computer vision, robotics, and embedded systems.",
+  authors: [{ name: "RAMKISHOR M B", url: "https://github.com/RAMKISHORMB" }],
   keywords: [
-    "Deehan Paul",
-    "Deehan Paul portfolio",
-    "portfolio",
-    "portfolio website",
-    "minimal portfolio",
-    "animated portfolio",
-    "Framer Motion portfolio",
-    "minimalist web portfolio",
-    "animated portfolio website",
-    "modern web design portfolio",
-    "clean and minimal portfolio",
-    "smooth animations portfolio",
-    "portfolio with animations",
-    "minimal design portfolio",
-    "modern portfolio website",
-    "Framer Motion animations",
-    "elegant portfolio design",
-    "interactive portfolio website",
-    "minimal interactive portfolio",
-    "Next.js developer",
-    "TypeScript developer India",
+    "RAMKISHOR M B",
+    "AI Engineer",
+    "Robotics Engineer",
+    "Embedded Systems Engineer",
+    "Computer Vision",
+    "Autonomous Systems",
+    "ForgeSight",
+    "CLAVE",
+    "RHYTHM TRACE",
+    "FraudGuard",
+    "BioChemX",
+    "RoboTraverse",
+    "ESP32",
+    "YOLOv8",
+    "ONNX Runtime",
+    "FastAPI",
+    "Medical Engineering",
+    "SRM Trichy",
   ],
-  creator: "Deehan Paul",
-  publisher: "Deehan Paul",
-  category: "Creative Portfolio",
+  creator: "RAMKISHOR M B",
+  publisher: "RAMKISHOR M B",
+  category: "Engineering Portfolio",
   robots: {
     index: true,
     follow: true,
@@ -72,29 +71,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://deehan.vercel.app/",
-    title: "Deehan Paul — Portfolio",
-    description: "Deehan Paul — Full-stack developer building modern and end-to-end experiences.",
-    siteName: "Deehan Paul",
-    images: [
-      {
-        url: "/assets/deehan.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Deehan Paul — Portfolio",
-      },
-    ],
+    title: "RAMKISHOR M B — AI, Robotics & Embedded Systems Engineer",
+    description:
+      "AI, Robotics & Embedded Systems Engineer building ForgeSight, CLAVE, RHYTHM — TRACE, FraudGuard, BioChemX, and RoboTraverse.",
+    siteName: "RAMKISHOR M B",
+    images: ["/opengraph-image"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Deehan Paul — Portfolio",
-    description: "Deehan Paul — Full-stack developer & designer building modern, animated web experiences with Next.js, TypeScript, and Framer Motion.",
-    images: ["/assets/deehan.jpg"],
-    creator: "@DeehanPaul123",
-    site: "@DeehanPaul123",
-  },
-  alternates: {
-    canonical: "https://deehan.vercel.app/",
+    title: "RAMKISHOR M B — AI, Robotics & Embedded Systems Engineer",
+    description:
+      "B.Tech CSE (Medical Engineering), SRM Trichy · CGPA 9.54/10 · AI, Robotics & Embedded Systems.",
+    images: ["/opengraph-image"],
   },
   icons: [
     { rel: "icon", url: "/favicon/favicon.ico" },
@@ -123,30 +111,34 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        cz-shortcut-listen="true"
         className={cn(
           Glancyr.variable,
           Glancyr700.variable,
           spaceGrotesk.variable,
-          "bg-dark-1 dark:bg-white"
+          "bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 relative overflow-x-hidden"
         )}
       >
-        <ThemeProvider attribute="class" defaultTheme="light">
-          {children}
-          <Analytics />
-          <div className="absolute inset-0 size-full overflow-hidden dark:hidden ">
-            <GridPattern
-              numSquares={45}
-              maxOpacity={0.1}
-              duration={5}
-              repeatDelay={0}
-              className={cn(
-                "[mask-image:radial-gradient(800px_circle_at_center,white,transparent)] w-full",
-                "inset-x-0 inset-y-[-0%] h-[105%] max-sm:h-[90%] skew-y-12"
-              )}
-            />
-          </div>
-          <Clouds />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem={false}
+        >
+          <MotionProvider>
+            {children}
+            <Analytics />
+            <div className="pointer-events-none fixed inset-0 size-full overflow-hidden -z-10">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.06),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(6,182,212,0.05),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.16),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(6,182,212,0.12),transparent_55%)]" />
+              <GridPattern
+                numSquares={18}
+                maxOpacity={0.11}
+                duration={5}
+                className={cn(
+                  "[mask-image:radial-gradient(900px_circle_at_center,white,transparent)] w-full",
+                  "inset-x-0 inset-y-0 h-full skew-y-6 fill-blue-500/10 stroke-slate-300/60 dark:fill-cyan-400/20 dark:stroke-blue-400/15"
+                )}
+              />
+            </div>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>
