@@ -108,11 +108,15 @@ function getWebGLSnapshot() {
   if (typeof window === "undefined") return false;
   try {
     const testCanvas = document.createElement("canvas");
-    return Boolean(
+    const gl =
       testCanvas.getContext("webgl2") ||
-        testCanvas.getContext("webgl") ||
-        testCanvas.getContext("experimental-webgl")
-    );
+      testCanvas.getContext("webgl") ||
+      testCanvas.getContext("experimental-webgl");
+    const available = Boolean(gl);
+    if (gl && "getExtension" in gl) {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+    return available;
   } catch {
     return false;
   }
@@ -156,13 +160,19 @@ export default function RobotWelcome() {
   const [speechLevelState, setSpeechLevelState] = useState(0);
 
   const speechLevelRef = useRef(0);
+  const currentTimeRef = useRef(0);
   const mutedRef = useRef(muted);
+  const audioBlockedRef = useRef(audioBlocked);
   const isMobileRef = useRef(isMobile);
   const webglFailedRef = useRef(webglFailed);
   const webglAvailableRef = useRef(webglAvailable);
+  const usingAudioClockRef = useRef(false);
+  const audioUnavailableRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const mediaSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null);
   const dataArrayRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
   const finishTimerRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
@@ -173,6 +183,10 @@ export default function RobotWelcome() {
   useEffect(() => {
     mutedRef.current = muted;
   }, [muted]);
+
+  useEffect(() => {
+    audioBlockedRef.current = audioBlocked;
+  }, [audioBlocked]);
 
   useEffect(() => {
     isMobileRef.current = isMobile;
@@ -195,11 +209,16 @@ export default function RobotWelcome() {
       window.clearTimeout(exitTimerRef.current);
       exitTimerRef.current = null;
     }
+    usingAudioClockRef.current = false;
     if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
       audioRef.current = null;
     }
+    mediaSourceRef.current = null;
+    gainNodeRef.current = null;
     if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
       audioCtxRef.current.close().catch(() => {});
       audioCtxRef.current = null;
@@ -229,6 +248,13 @@ export default function RobotWelcome() {
   }, [stopSpeechResources]);
 
   const handleSkip = useCallback(() => {
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem(STORAGE_KEY, "1");
+      } catch {
+        // Ignore storage errors in restricted modes
+      }
+    }
     if (completedRef.current) {
       stopSpeechResources();
       markWelcomeCompletedInSession();
@@ -242,31 +268,64 @@ export default function RobotWelcome() {
     }, 220);
   }, [stopSpeechResources]);
 
-  const attachAudioAnalyser = useCallback((audio: HTMLAudioElement) => {
-    if (audioCtxRef.current || typeof window === "undefined") return;
-    try {
-      const AudioContextCtor =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (!AudioContextCtor) return;
-      const ctx = new AudioContextCtor();
-      const source = ctx.createMediaElementSource(audio);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
-      source.connect(analyser);
-      analyser.connect(ctx.destination);
-      audioCtxRef.current = ctx;
-      analyserRef.current = analyser;
-      dataArrayRef.current = new Uint8Array(
-        new ArrayBuffer(analyser.frequencyBinCount)
-      );
-    } catch {
-      // Fallback to calibrated envelope if Web Audio API cannot connect
-    }
-  }, []);
+  const ensureRunningAudioAnalyser = useCallback(
+    async (audio: HTMLAudioElement): Promise<boolean> => {
+      if (typeof window === "undefined") return false;
+      try {
+        const AudioContextCtor =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext })
+            .webkitAudioContext;
+        if (!AudioContextCtor) return false;
+
+        let ctx = audioCtxRef.current;
+        if (!ctx || ctx.state === "closed") {
+          ctx = new AudioContextCtor();
+          audioCtxRef.current = ctx;
+        }
+
+        if (ctx.state === "suspended") {
+          await Promise.race([
+            ctx.resume().catch(() => {}),
+            new Promise<void>((resolve) => window.setTimeout(resolve, 120)),
+          ]);
+        }
+
+        // Never bind createMediaElementSource while AudioContext is suspended;
+        // doing so routes <audio> exclusively into a silent suspended context.
+        if (ctx.state !== "running") {
+          return false;
+        }
+
+        if (!mediaSourceRef.current) {
+          const source = ctx.createMediaElementSource(audio);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 128;
+          const gain = ctx.createGain();
+          gain.gain.value = mutedRef.current ? 0 : 1;
+          source.connect(analyser);
+          analyser.connect(gain);
+          gain.connect(ctx.destination);
+          mediaSourceRef.current = source;
+          analyserRef.current = analyser;
+          gainNodeRef.current = gain;
+          dataArrayRef.current = new Uint8Array(
+            new ArrayBuffer(analyser.frequencyBinCount)
+          );
+        } else if (gainNodeRef.current) {
+          gainNodeRef.current.gain.value = mutedRef.current ? 0 : 1;
+        }
+
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    []
+  );
 
   const triggerSpeechSynthesisFallback = useCallback(() => {
+    if (mutedRef.current) return false;
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       return false;
     }
@@ -278,16 +337,21 @@ export default function RobotWelcome() {
         voices.find(
           (v) =>
             v.lang.startsWith("en") &&
-            /zira|robot|aria|samantha|google/i.test(v.name)
+            /david|mark|daniel|alex|google uk english male|robot|zira|aria/i.test(
+              v.name
+            )
         ) || voices.find((v) => v.lang.startsWith("en"));
       if (preferred) utterance.voice = preferred;
-      utterance.pitch = 1.15;
+      utterance.pitch = 1.05;
       utterance.rate = 0.98;
       utterance.onend = () => {
         triggerAutoExit();
       };
-      utterance.onerror = () => {
-        // Subtitle timer continues smoothly
+      utterance.onerror = (event) => {
+        if (event.error === "not-allowed" && !mutedRef.current) {
+          audioBlockedRef.current = true;
+          setAudioBlocked(true);
+        }
       };
       window.speechSynthesis.speak(utterance);
       return true;
@@ -297,36 +361,91 @@ export default function RobotWelcome() {
   }, [triggerAutoExit]);
 
   const handleEnableOrToggleMute = useCallback(async () => {
-    const nextMuted = audioBlocked ? false : !muted;
+    const isCurrentlyBlocked = audioBlockedRef.current;
+    const nextMuted = isCurrentlyBlocked ? false : !mutedRef.current;
+    mutedRef.current = nextMuted;
     setMuted(nextMuted);
 
     const audio = audioRef.current;
-    if (!audio) return;
-
-    audio.muted = nextMuted;
-
-    if (!nextMuted && (audioBlocked || audio.paused)) {
-      attachAudioAnalyser(audio);
-      if (audioCtxRef.current?.state === "suspended") {
-        audioCtxRef.current.resume().catch(() => {});
-      }
-      try {
-        if (currentTime > 0.2 && currentTime < FALLBACK_DURATION_SEC - 0.5) {
-          audio.currentTime = currentTime;
-        }
-        await audio.play();
-        setAudioBlocked(false);
-        fallbackStartRef.current = null;
-      } catch {
-        setAudioBlocked(true);
-      }
-    } else if (nextMuted && typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+    if (gainNodeRef.current) {
+      gainNodeRef.current.gain.value = nextMuted ? 0 : 1;
     }
-  }, [attachAudioAnalyser, audioBlocked, currentTime, muted]);
+
+    if (nextMuted) {
+      if (audio) {
+        audio.muted = true;
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      return;
+    }
+
+    if (audioUnavailableRef.current || !audio) {
+      if (isCurrentlyBlocked) {
+        if (finishTimerRef.current !== null) {
+          window.clearTimeout(finishTimerRef.current);
+          finishTimerRef.current = null;
+        }
+        completedRef.current = false;
+        fallbackStartRef.current = performance.now();
+        currentTimeRef.current = 0;
+        setCurrentTime(0);
+        setPhase("speaking");
+        audioBlockedRef.current = false;
+        setAudioBlocked(false);
+        triggerSpeechSynthesisFallback();
+      }
+      return;
+    }
+
+    audio.muted = false;
+
+    if (isCurrentlyBlocked || audio.paused) {
+      if (finishTimerRef.current !== null) {
+        window.clearTimeout(finishTimerRef.current);
+        finishTimerRef.current = null;
+      }
+      completedRef.current = false;
+      if (isCurrentlyBlocked) {
+        audio.currentTime = 0;
+        currentTimeRef.current = 0;
+        setCurrentTime(0);
+      }
+
+      // Invoke both play() and AudioContext resume synchronously within the click gesture
+      const playPromise = audio.play();
+      const analyserPromise = ensureRunningAudioAnalyser(audio);
+
+      try {
+        await playPromise;
+        await analyserPromise;
+        usingAudioClockRef.current = true;
+        fallbackStartRef.current = null;
+        audioBlockedRef.current = false;
+        setPhase("speaking");
+        setAudioBlocked(false);
+      } catch {
+        usingAudioClockRef.current = false;
+        audioBlockedRef.current = true;
+        setAudioBlocked(true);
+        if (fallbackStartRef.current === null) {
+          fallbackStartRef.current = performance.now();
+        }
+      }
+    } else {
+      await ensureRunningAudioAnalyser(audio);
+    }
+  }, [ensureRunningAudioAnalyser, triggerSpeechSynthesisFallback]);
 
   useEffect(() => {
     if (!shouldShow) return;
+
+    completedRef.current = false;
+    audioUnavailableRef.current = false;
+    usingAudioClockRef.current = false;
+    fallbackStartRef.current = null;
+    currentTimeRef.current = 0;
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -335,14 +454,33 @@ export default function RobotWelcome() {
     };
     window.addEventListener("keydown", onKeyDown);
 
-    // Focus Skip button subtly only if user presses Tab, or keep dialog accessible
     const audio = new Audio(AUDIO_SRC);
     audio.preload = "auto";
     audioRef.current = audio;
 
     let rafId: number | null = null;
     let cancelled = false;
-    let usingAudioClock = false;
+    let speechFallbackTriggered = false;
+
+    const handleAudioError = () => {
+      if (cancelled || completedRef.current) return;
+      audioUnavailableRef.current = true;
+      usingAudioClockRef.current = false;
+      if (fallbackStartRef.current === null) {
+        fallbackStartRef.current = performance.now();
+      }
+      if (!speechFallbackTriggered) {
+        speechFallbackTriggered = true;
+        triggerSpeechSynthesisFallback();
+      }
+    };
+
+    audio.onended = () => {
+      if (!cancelled) {
+        triggerAutoExit();
+      }
+    };
+    audio.onerror = handleAudioError;
 
     const getEnvelopeLevel = (tSec: number) => {
       const idx = Math.min(
@@ -364,28 +502,38 @@ export default function RobotWelcome() {
         return;
       }
 
-      audio.onended = () => {
-        triggerAutoExit();
-      };
-      audio.onerror = () => {
-        usingAudioClock = false;
-        fallbackStartRef.current = performance.now();
-        triggerSpeechSynthesisFallback();
-      };
+      if (audioUnavailableRef.current || audio.error) {
+        handleAudioError();
+        return;
+      }
 
       try {
-        attachAudioAnalyser(audio);
-        if (audioCtxRef.current?.state === "suspended") {
-          await audioCtxRef.current.resume().catch(() => {});
-        }
+        // Attach Web Audio analyser ONLY if AudioContext is already unlocked/running;
+        // otherwise keep <audio> wired directly to speakers so it cannot play silently.
+        await ensureRunningAudioAnalyser(audio);
+        if (cancelled || completedRef.current) return;
         await audio.play();
-        usingAudioClock = true;
+        if (cancelled || completedRef.current) return;
+        usingAudioClockRef.current = true;
+        fallbackStartRef.current = null;
+        audioBlockedRef.current = false;
         setAudioBlocked(false);
-      } catch {
+      } catch (err) {
+        if (cancelled || completedRef.current) return;
+        usingAudioClockRef.current = false;
+        const isMediaFailure =
+          Boolean(audio.error) ||
+          (err instanceof DOMException && err.name === "NotSupportedError");
+        if (isMediaFailure) {
+          handleAudioError();
+          return;
+        }
         // Autoplay blocked: continue smoothly with subtitle progression & visible Enable Voice control
-        usingAudioClock = false;
+        audioBlockedRef.current = true;
         setAudioBlocked(true);
-        fallbackStartRef.current = performance.now();
+        if (fallbackStartRef.current === null) {
+          fallbackStartRef.current = performance.now();
+        }
       }
     }, prefersReducedMotion ? 50 : 380);
 
@@ -393,27 +541,32 @@ export default function RobotWelcome() {
       if (cancelled || completedRef.current) return;
 
       let tSec = 0;
-      if (usingAudioClock && audioRef.current && !audioRef.current.paused) {
+      if (usingAudioClockRef.current && audioRef.current && !audioRef.current.paused) {
         tSec = audioRef.current.currentTime;
       } else if (fallbackStartRef.current !== null) {
         tSec = (now - fallbackStartRef.current) / 1000;
         if (tSec >= FALLBACK_DURATION_SEC && !prefersReducedMotion) {
+          currentTimeRef.current = FALLBACK_DURATION_SEC;
           setCurrentTime(FALLBACK_DURATION_SEC);
           triggerAutoExit();
           return;
         }
+      } else {
+        tSec = currentTimeRef.current;
       }
 
+      currentTimeRef.current = tSec;
       setCurrentTime(tSec);
 
       let level = 0;
       if (
-        usingAudioClock &&
+        usingAudioClockRef.current &&
         !mutedRef.current &&
         analyserRef.current &&
         dataArrayRef.current &&
         audioRef.current &&
-        !audioRef.current.paused
+        !audioRef.current.paused &&
+        audioCtxRef.current?.state === "running"
       ) {
         analyserRef.current.getByteTimeDomainData(dataArrayRef.current);
         let sum = 0;
@@ -423,7 +576,12 @@ export default function RobotWelcome() {
         }
         const rms = Math.sqrt(sum / dataArrayRef.current.length);
         level = Math.min(rms * 4.2, 1);
-      } else if (tSec > 0 && tSec < FALLBACK_DURATION_SEC) {
+      } else if (
+        !mutedRef.current &&
+        (usingAudioClockRef.current || !audioBlockedRef.current) &&
+        tSec > 0 &&
+        tSec < FALLBACK_DURATION_SEC
+      ) {
         level = getEnvelopeLevel(tSec);
       }
 
@@ -448,7 +606,7 @@ export default function RobotWelcome() {
       stopSpeechResources();
     };
   }, [
-    attachAudioAnalyser,
+    ensureRunningAudioAnalyser,
     handleSkip,
     prefersReducedMotion,
     shouldShow,
@@ -512,11 +670,15 @@ export default function RobotWelcome() {
                     ? "Unmute robot voice"
                     : "Mute robot voice"
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono border border-slate-200 dark:border-blue-500/30 bg-slate-50 dark:bg-navy-850 text-slate-700 dark:text-cyan-200 hover:border-blue-500 dark:hover:border-cyan-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400 ${
+                audioBlocked
+                  ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-500 shadow-sm"
+                  : "border-slate-200 dark:border-blue-500/30 bg-slate-50 dark:bg-navy-850 text-slate-700 dark:text-cyan-200 hover:border-blue-500 dark:hover:border-cyan-400"
+              }`}
             >
               {audioBlocked ? (
                 <>
-                  <Volume2 className="size-3.5 text-blue-600 dark:text-cyan-400" />
+                  <Volume2 className="size-3.5 text-white" />
                   <span>Enable Voice</span>
                 </>
               ) : muted ? (
