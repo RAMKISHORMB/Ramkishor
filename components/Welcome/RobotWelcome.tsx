@@ -20,35 +20,31 @@ const RobotCanvas = dynamic(() => import("./RobotCanvas"), {
 
 const STORAGE_KEY = "ramkishor_welcome_seen";
 const AUDIO_SRC = "/audio/robot-welcome.wav";
-const FALLBACK_DURATION_SEC = 7.88;
+const FALLBACK_DURATION_SEC = 4.6;
 
 const GREETING =
-  "Hiii! Welcome to Ramkishor's portfolio! Let's explore his world of AI, robotics and autonomous systems!";
+  "Hey there! Welcome to Ramkishor's portfolio. Take a look around and explore!";
 
-// Calibrated to the actual measured RMS envelope of public/audio/robot-welcome.wav (7.88s)
+// Calibrated to the measured RMS envelope of public/audio/robot-welcome.wav (4.60s)
 const WORD_CUES: Array<{ word: string; start: number; end: number }> = [
-  { word: "Hiii!", start: 0.0, end: 0.55 },
-  { word: "Welcome", start: 0.98, end: 1.38 },
-  { word: "to", start: 1.38, end: 1.54 },
-  { word: "Ramkishor's", start: 1.54, end: 2.15 },
-  { word: "portfolio!", start: 2.15, end: 2.9 },
-  { word: "Let's", start: 3.72, end: 4.05 },
-  { word: "explore", start: 4.05, end: 4.55 },
-  { word: "his", start: 4.55, end: 4.82 },
-  { word: "world", start: 4.82, end: 5.22 },
-  { word: "of", start: 5.22, end: 5.42 },
-  { word: "AI,", start: 5.42, end: 5.88 },
-  { word: "robotics", start: 5.88, end: 6.45 },
-  { word: "and", start: 6.45, end: 6.72 },
-  { word: "autonomous", start: 6.72, end: 7.26 },
-  { word: "systems!", start: 7.26, end: 7.88 },
+  { word: "Hey", start: 0.0, end: 0.25 },
+  { word: "there!", start: 0.25, end: 0.55 },
+  { word: "Welcome", start: 0.8, end: 1.15 },
+  { word: "to", start: 1.15, end: 1.3 },
+  { word: "Ramkishor's", start: 1.3, end: 1.9 },
+  { word: "portfolio.", start: 1.95, end: 2.7 },
+  { word: "Take", start: 2.95, end: 3.15 },
+  { word: "a", start: 3.15, end: 3.25 },
+  { word: "look", start: 3.25, end: 3.45 },
+  { word: "around", start: 3.45, end: 3.85 },
+  { word: "and", start: 3.85, end: 4.05 },
+  { word: "explore!", start: 4.05, end: 4.6 },
 ];
 
 // Measured 0.25s RMS envelope used when audio is muted/blocked so mouth animation stays realistic
 const FALLBACK_ENVELOPE = [
-  0.55, 0.5, 0.0, 0.0, 0.35, 0.9, 0.72, 0.74, 0.82, 0.65, 0.7, 0.74, 0.2, 0.0,
-  0.0, 0.52, 0.56, 0.85, 0.82, 0.8, 0.65, 0.64, 0.64, 0.85, 0.3, 0.45, 0.58,
-  0.88, 0.45, 0.46, 0.2, 0.0,
+  0.99, 0.75, 0.08, 0.9, 1.0, 1.0, 1.0, 0.42, 0.6, 0.86, 0.38, 0.2, 1.0, 0.96,
+  0.92, 0.69, 0.39, 0.61, 0.02,
 ];
 
 const emptySubscribe = () => () => {};
@@ -654,7 +650,7 @@ export default function RobotWelcome() {
               id="welcome-robot-title"
               className="text-xs font-mono uppercase tracking-widest text-blue-700 dark:text-cyan-300 font-semibold"
             >
-              AI Robotics Assistant · Welcome
+              AI Assistant · Welcome
             </span>
           </div>
 
