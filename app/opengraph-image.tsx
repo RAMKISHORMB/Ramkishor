@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "RAMKISHOR M B — AI, Robotics & Embedded Systems Engineer";
+  "RAMKISHOR M B | Full-Stack Developer & Software Engineer";
 export const size = {
   width: 1200,
   height: 630,
@@ -98,7 +98,7 @@ export default function OpenGraphImage() {
               color: "#22D3EE",
             }}
           >
-            AI, Robotics & Embedded Systems Engineer
+            Full-Stack Developer & Software Engineer
           </div>
           <div
             style={{
@@ -108,7 +108,7 @@ export default function OpenGraphImage() {
             }}
           >
             B.Tech CSE (Medical Engineering) · SRM Institute of Science &
-            Technology, Trichy
+            Technology, Tiruchirappalli
           </div>
         </div>
 
@@ -121,17 +121,15 @@ export default function OpenGraphImage() {
             color: "#93C5FD",
           }}
         >
-          <span>ForgeSight</span>
-          <span>·</span>
           <span>CLAVE</span>
+          <span>·</span>
+          <span>ForgeSight</span>
           <span>·</span>
           <span>RHYTHM — TRACE</span>
           <span>·</span>
           <span>FraudGuard</span>
           <span>·</span>
           <span>BioChemX</span>
-          <span>·</span>
-          <span>RoboTraverse</span>
         </div>
       </div>
     ),

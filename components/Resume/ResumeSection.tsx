@@ -63,13 +63,21 @@ export default function ResumeSection({ categories }: ResumeSectionProps) {
               id="resumes-heading"
               className="text-2xl sm:text-3xl font-bold font-glancyr700 text-slate-900 dark:text-white mt-1"
             >
-              Role-Specific Resumes
+              Resume &amp; Professional Profile
             </h2>
           </div>
           <p className="text-xs font-mono text-slate-600 dark:text-slate-300 max-w-md">
-            Tailored engineering resumes across Robotics, AI/ML, and Embedded
-            Systems in English and Japanese.
+            My engineering background and technical experience.
           </p>
+        </div>
+
+        <div className="mt-4 rounded-xl border border-blue-500/25 dark:border-cyan-400/25 bg-blue-500/5 dark:bg-navy-850/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
+          <p className="text-slate-700 dark:text-slate-200">
+            Currently available CV variants reflect Robotics, AI/ML, and Embedded Systems tracks (English &amp; Japanese). A dedicated Full-Stack / Software Engineering CV will be added separately.
+          </p>
+          <span className="px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 shrink-0 w-max">
+            Full-Stack CV · To Be Added
+          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">

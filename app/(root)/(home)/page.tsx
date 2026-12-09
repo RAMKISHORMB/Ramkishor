@@ -13,21 +13,23 @@ import { getResumesWithAvailability } from "@/lib/resumes";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 
 export const metadata: Metadata = {
-  title: "Home",
+  title: {
+    absolute: "RAMKISHOR M B | Full-Stack Developer & Software Engineer",
+  },
   description:
-    "RAMKISHOR M B — B.Tech CSE (Medical Engineering) at SRM Institute of Science & Technology, Trichy (CGPA 9.54/10). Focus in AI, computer vision, robotics, and embedded systems.",
+    "Full-Stack Developer and Software Engineering undergraduate at SRM Institute of Science & Technology. Interested in backend development, React, Python, FastAPI, databases, cloud technologies, and intelligent software systems.",
   ...(siteUrl ? { alternates: { canonical: "/" } } : {}),
   openGraph: {
-    title: "RAMKISHOR M B — AI, Robotics & Embedded Systems Engineer",
+    title: "RAMKISHOR M B | Full-Stack Developer & Software Engineer",
     description:
-      "Featured engineering work: ForgeSight, CLAVE, RHYTHM — TRACE, FraudGuard, BioChemX, and RoboTraverse.",
+      "Software engineering case studies: CLAVE, ForgeSight, RHYTHM — TRACE, FraudGuard, and BioChemX.",
     images: ["/opengraph-image"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "RAMKISHOR M B — AI, Robotics & Embedded Systems Engineer",
+    title: "RAMKISHOR M B | Full-Stack Developer & Software Engineer",
     description:
-      "B.Tech CSE (Medical Engineering), SRM Trichy · CGPA 9.54/10 · AI, Robotics & Embedded Systems.",
+      "Full-Stack Developer & Software Engineer · B.Tech CSE (Medical Engineering), SRM Tiruchirappalli · Class of 2028.",
     images: ["/opengraph-image"],
   },
 };
@@ -40,10 +42,8 @@ export default function Page() {
       <RobotWelcome />
       <div className="flex flex-col gap-6 sm:gap-8">
         <Hero />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <About />
-          <Techstack />
-        </div>
+        <About />
+        <Techstack />
         <ExperienceEducation />
         <FeaturedProjects />
         <ResumeSection categories={resumes} />

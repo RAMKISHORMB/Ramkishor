@@ -31,35 +31,34 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } } : {}),
   title: {
-    default: "RAMKISHOR M B — AI, Robotics & Embedded Systems Engineer",
+    default: "RAMKISHOR M B | Full-Stack Developer & Software Engineer",
     template: "%s | RAMKISHOR M B",
   },
   description:
-    "Portfolio of RAMKISHOR M B — B.Tech CSE (Medical Engineering) at SRM Institute of Science & Technology, Trichy (CGPA 9.54/10). Focus in AI, computer vision, robotics, and embedded systems.",
+    "Full-Stack Developer and Software Engineering undergraduate at SRM Institute of Science & Technology. Interested in backend development, React, Python, FastAPI, databases, cloud technologies, and intelligent software systems.",
   authors: [{ name: "RAMKISHOR M B", url: "https://github.com/RAMKISHORMB" }],
   keywords: [
     "RAMKISHOR M B",
-    "AI Engineer",
-    "Robotics Engineer",
-    "Embedded Systems Engineer",
-    "Computer Vision",
-    "Autonomous Systems",
-    "ForgeSight",
+    "Full-Stack Developer",
+    "Software Engineer",
+    "Backend Developer",
+    "React",
+    "Next.js",
+    "TypeScript",
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "SQLAlchemy",
     "CLAVE",
+    "ForgeSight",
     "RHYTHM TRACE",
     "FraudGuard",
     "BioChemX",
-    "RoboTraverse",
-    "ESP32",
-    "YOLOv8",
-    "ONNX Runtime",
-    "FastAPI",
-    "Medical Engineering",
-    "SRM Trichy",
+    "SRM Tiruchirappalli",
   ],
   creator: "RAMKISHOR M B",
   publisher: "RAMKISHOR M B",
-  category: "Engineering Portfolio",
+  category: "Software Engineering Portfolio",
   robots: {
     index: true,
     follow: true,
@@ -71,17 +70,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: "RAMKISHOR M B — AI, Robotics & Embedded Systems Engineer",
+    title: "RAMKISHOR M B | Full-Stack Developer & Software Engineer",
     description:
-      "AI, Robotics & Embedded Systems Engineer building ForgeSight, CLAVE, RHYTHM — TRACE, FraudGuard, BioChemX, and RoboTraverse.",
+      "Full-Stack Developer and Software Engineering undergraduate building web applications, FastAPI backends, database systems, and intelligent software prototypes.",
     siteName: "RAMKISHOR M B",
     images: ["/opengraph-image"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "RAMKISHOR M B — AI, Robotics & Embedded Systems Engineer",
+    title: "RAMKISHOR M B | Full-Stack Developer & Software Engineer",
     description:
-      "B.Tech CSE (Medical Engineering), SRM Trichy · CGPA 9.54/10 · AI, Robotics & Embedded Systems.",
+      "Full-Stack Developer & Software Engineer · SRM Institute of Science & Technology (Class of 2028) · React, Next.js, TypeScript, Python, FastAPI, PostgreSQL.",
     images: ["/opengraph-image"],
   },
   icons: [
@@ -120,7 +119,7 @@ export default function RootLayout({
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="dark"
           enableSystem={false}
         >
           <MotionProvider>

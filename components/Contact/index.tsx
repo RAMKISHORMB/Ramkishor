@@ -40,12 +40,13 @@ export default function Contact() {
               id="contact-heading"
               className="text-2xl sm:text-3xl font-bold font-glancyr700 text-slate-900 dark:text-white"
             >
-              Connect for Engineering Opportunities
+              Let&apos;s Build Something Meaningful.
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Open to internships, research collaborations, and graduate roles in
-              robotics, computer vision, AI/ML, embedded systems, and autonomous
-              systems.
+              I&apos;m always interested in connecting with developers, engineers,
+              and teams working on meaningful software products. I&apos;m open to
+              software engineering internships, research opportunities, and
+              graduate roles.
             </p>
           </div>
 

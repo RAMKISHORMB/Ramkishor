@@ -6,19 +6,19 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Engineering projects by RAMKISHOR M B: ForgeSight, CLAVE, RHYTHM — TRACE, FraudGuard, BioChemX, and RoboTraverse.",
+    "Software engineering case studies by RAMKISHOR M B: CLAVE, ForgeSight, RHYTHM — TRACE, FraudGuard, and BioChemX.",
   ...(siteUrl ? { alternates: { canonical: "/projects" } } : {}),
   openGraph: {
     title: "Projects | RAMKISHOR M B",
     description:
-      "AI, Robotics, Biomedical Signal Processing, and Embedded Systems projects by RAMKISHOR M B.",
+      "Full-stack, backend API, database, and intelligent software engineering case studies by RAMKISHOR M B.",
     images: ["/opengraph-image"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Projects | RAMKISHOR M B",
     description:
-      "AI, Robotics, Biomedical Signal Processing, and Embedded Systems projects by RAMKISHOR M B.",
+      "Full-stack, backend API, database, and intelligent software engineering case studies by RAMKISHOR M B.",
     images: ["/opengraph-image"],
   },
 };

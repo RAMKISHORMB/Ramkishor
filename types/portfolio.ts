@@ -1,4 +1,5 @@
 export interface NavItem {
+  id: string;
   label: string;
   href: string;
 }
@@ -8,10 +9,13 @@ export interface ProfileInfo {
   shortName: string;
   handle: string;
   headline: string;
-  morphingRoles: string[];
-  bio: string;
-  aboutIntro: string;
-  focusAreas: string[];
+  rotatingRoles: string[];
+  heroLead: string;
+  heroSupport: string;
+  aboutHeading: string;
+  aboutSubheading: string;
+  aboutParagraphs: string[];
+  location: string;
   timezone: string;
   availableForWork: boolean;
   availabilityLabel: string;
@@ -22,6 +26,7 @@ export interface ProfileInfo {
 
 export interface EducationItem {
   institution: string;
+  location: string;
   degree: string;
   period: string;
   graduationYear: string;
@@ -32,33 +37,44 @@ export interface EducationItem {
 export interface ExperienceItem {
   organization: string;
   role: string;
+  duration: string;
+  summary: string;
 }
 
 export interface CertificationItem {
   title: string;
   year: string;
+  summary: string;
 }
 
-export interface SocialLink {
-  name: string;
-  label: string;
-  href: string;
-  logo: string;
-  invertInDark?: boolean;
-}
+export type SkillDomainFilter = "all" | "fullstack" | "data-cloud" | "ai";
 
 export interface TechGroup {
-  id: "ai-cv" | "robotics-embedded" | "backend-fullstack" | "data-cloud";
+  id:
+    | "frontend"
+    | "backend"
+    | "languages"
+    | "databases"
+    | "cloud"
+    | "tools"
+    | "ai-data";
+  filter: Exclude<SkillDomainFilter, "all">;
   label: string;
   subtitle: string;
+  featured?: boolean;
   items: string[];
 }
 
 export interface ProjectEntry {
   slug: string;
   title: string;
+  fullTitle: string;
   category: string;
   summary: string;
+  problem: string;
+  approach: string;
+  implementation: string[];
+  highlights: string[];
   github: string;
   demoUrl?: string;
   demoLabel?: string;
@@ -91,6 +107,7 @@ export interface ResumeVariantWithStatus extends ResumeVariant {
   available: boolean;
 }
 
-export interface ResumeCategoryWithStatus extends Omit<ResumeCategory, "variants"> {
+export interface ResumeCategoryWithStatus
+  extends Omit<ResumeCategory, "variants"> {
   variants: ResumeVariantWithStatus[];
 }

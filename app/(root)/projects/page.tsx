@@ -42,10 +42,10 @@ export default function ProjectDisplay() {
           </Button>
           <div>
             <p className="text-xs font-mono uppercase tracking-widest text-blue-600 dark:text-cyan-400">
-              Engineering Work · 6 Systems
+              Engineering Case Studies · {projects.length} Systems
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold font-glancyr700 text-slate-900 dark:text-white">
-              Selected Systems
+              Selected Software Prototypes
             </h1>
             <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
               Use the arrow controls, keyboard Left/Right keys, or horizontal scroll to explore.
