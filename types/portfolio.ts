@@ -8,61 +8,112 @@ export interface ProfileInfo {
   name: string;
   shortName: string;
   handle: string;
-  headline: string;
-  rotatingRoles: string[];
-  heroLead: string;
-  heroSupport: string;
-  aboutHeading: string;
-  aboutSubheading: string;
+  portraitSrc: string;
+  portraitAlt: string;
+  domainsLine: string;
+  heroTagline: string;
+  heroDescription: string;
+  brandIntro: string[];
+  aboutTitle: string;
+  aboutHeadline: string;
   aboutParagraphs: string[];
   location: string;
   timezone: string;
-  availableForWork: boolean;
-  availabilityLabel: string;
   email: string;
   githubUrl: string;
   linkedinUrl: string;
+  portfolioUrl: string;
 }
 
 export interface EducationItem {
   institution: string;
   location: string;
   degree: string;
+  department: string;
+  specialization: string;
   period: string;
   graduationYear: string;
   cgpa: string;
   achievement: string;
+  academicInterests: string[];
 }
 
-export interface ExperienceItem {
+export interface ExperienceBreakdownColumn {
+  title: string;
+  items: string[];
+}
+
+export interface ExperienceEntry {
+  indexLabel: string;
   organization: string;
   role: string;
-  duration: string;
+  period: string;
+  typeLabel: string;
   summary: string;
+  breakdown: ExperienceBreakdownColumn[];
+  tags: string[];
 }
 
-export interface CertificationItem {
+export interface SpecializationArea {
+  id: "ai-cv" | "robotics" | "fullstack" | "embedded";
+  code: string;
   title: string;
-  year: string;
-  summary: string;
+  description: string;
+  technologies: Array<{
+    name: string;
+    learning?: boolean;
+  }>;
+  relatedItems: Array<{
+    label: string;
+    href: string;
+  }>;
+  scopeNote?: string;
 }
 
-export type SkillDomainFilter = "all" | "fullstack" | "data-cloud" | "ai";
+export type EvidenceLevel =
+  | "Applied Systems"
+  | "Core Engineering"
+  | "Advanced R&D";
 
-export interface TechGroup {
-  id:
-    | "frontend"
-    | "backend"
-    | "languages"
-    | "databases"
-    | "cloud"
-    | "tools"
-    | "ai-data";
-  filter: Exclude<SkillDomainFilter, "all">;
-  label: string;
-  subtitle: string;
-  featured?: boolean;
-  items: string[];
+export interface CapabilityTechnology {
+  id: string;
+  name: string;
+  usedFor: string;
+  howApplied: string;
+  projects: string[];
+  level: EvidenceLevel;
+}
+
+export interface CapabilityGroup {
+  id: string;
+  code: string;
+  title: string;
+  capabilities: string[];
+  evidenceLabel: string;
+  technologies: CapabilityTechnology[];
+}
+
+export interface AchievementItem {
+  id: string;
+  category: string;
+  title: string;
+  issuer: string;
+  period: string;
+  description: string;
+  proofUrl?: string;
+  proofLabel?: string;
+}
+
+export interface VisualArchiveItem {
+  id: string;
+  slug: string;
+  title: string;
+  project: string;
+  kind: string;
+  caption: string;
+  imageSrc?: string;
+  preferAnimated?: boolean;
+  repoUrl: string;
 }
 
 export interface ProjectEntry {
@@ -70,11 +121,19 @@ export interface ProjectEntry {
   title: string;
   fullTitle: string;
   category: string;
+  status: string;
+  recognition?: string;
   summary: string;
   problem: string;
   approach: string;
+  architectureFlow: string[];
+  technologies: string[];
   implementation: string[];
   highlights: string[];
+  evaluationNote?: string;
+  scopeDisclaimer: string;
+  visualSrc?: string;
+  architectureSrc?: string;
   github: string;
   demoUrl?: string;
   demoLabel?: string;
@@ -82,17 +141,13 @@ export interface ProjectEntry {
   featured?: boolean;
 }
 
-export type ResumeLanguage = "en" | "ja";
-
 export interface ResumeVariant {
   id: string;
-  language: ResumeLanguage;
+  language: "en" | "ja";
   languageLabel: string;
   languageLabelJa: string;
-  filePath: string;
-  fileName: string;
-  externalUrl?: string;
-  actionLabel?: string;
+  externalUrl: string;
+  actionLabel: string;
 }
 
 export interface ResumeCategory {
@@ -101,13 +156,4 @@ export interface ResumeCategory {
   roleJa: string;
   focus: string;
   variants: ResumeVariant[];
-}
-
-export interface ResumeVariantWithStatus extends ResumeVariant {
-  available: boolean;
-}
-
-export interface ResumeCategoryWithStatus
-  extends Omit<ResumeCategory, "variants"> {
-  variants: ResumeVariantWithStatus[];
 }

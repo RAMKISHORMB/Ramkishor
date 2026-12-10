@@ -5,8 +5,9 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { MotionProvider } from "@/components/theme/motion-provider";
 import { cn } from "@/lib/utils";
 import { Space_Grotesk } from "next/font/google";
-import GridPattern from "@/components/magicui/animated-grid-pattern";
 import { Analytics } from "@vercel/analytics/next";
+import UniverseBackdrop from "@/components/universe/UniverseBackdrop";
+import { ResumeModalProvider } from "@/components/resume/ResumeModal";
 
 const Glancyr = localFont({
   src: "./fonts/glancyr.ttf",
@@ -31,34 +32,32 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } } : {}),
   title: {
-    default: "RAMKISHOR M B | Full-Stack Developer & Software Engineer",
+    default:
+      "RAMKISHOR M B | AI · Robotics · Computer Vision · Full-Stack Engineering",
     template: "%s | RAMKISHOR M B",
   },
   description:
-    "Full-Stack Developer and Software Engineering undergraduate at SRM Institute of Science & Technology. Interested in backend development, React, Python, FastAPI, databases, cloud technologies, and intelligent software systems.",
+    "Engineering portfolio of RAMKISHOR M B — B.Tech CSE (Medical Engineering) at SRM Institute of Science & Technology (Class of 2028), exploring AI, Robotics, Computer Vision, Full-Stack Engineering, and Embedded Systems.",
   authors: [{ name: "RAMKISHOR M B", url: "https://github.com/RAMKISHORMB" }],
   keywords: [
     "RAMKISHOR M B",
-    "Full-Stack Developer",
-    "Software Engineer",
-    "Backend Developer",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Python",
-    "FastAPI",
-    "PostgreSQL",
-    "SQLAlchemy",
+    "Robotics Engineering",
+    "Autonomous Mobile Robots",
+    "ROS 2",
+    "Computer Vision",
+    "Artificial Intelligence",
+    "Full-Stack Engineering",
+    "Embedded Systems",
     "CLAVE",
     "ForgeSight",
     "RHYTHM TRACE",
-    "FraudGuard",
     "BioChemX",
-    "SRM Tiruchirappalli",
+    "FraudGuard",
+    "SRM Institute of Science and Technology",
   ],
   creator: "RAMKISHOR M B",
   publisher: "RAMKISHOR M B",
-  category: "Software Engineering Portfolio",
+  category: "Engineering Portfolio",
   robots: {
     index: true,
     follow: true,
@@ -70,17 +69,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: "RAMKISHOR M B | Full-Stack Developer & Software Engineer",
+    title: "RAMKISHOR M B | Building Intelligence. Engineering the Future.",
     description:
-      "Full-Stack Developer and Software Engineering undergraduate building web applications, FastAPI backends, database systems, and intelligent software prototypes.",
+      "CSE (Medical Engineering) Student · Robotics, Autonomous Systems, AI & Full-Stack Software Engineering · SRMIST Class of 2028.",
     siteName: "RAMKISHOR M B",
     images: ["/opengraph-image"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "RAMKISHOR M B | Full-Stack Developer & Software Engineer",
+    title: "RAMKISHOR M B | Robotics, AI & Full-Stack Portfolio",
     description:
-      "Full-Stack Developer & Software Engineer · SRM Institute of Science & Technology (Class of 2028) · React, Next.js, TypeScript, Python, FastAPI, PostgreSQL.",
+      "Interactive AI & Engineering Portfolio · CLAVE, ForgeSight, RHYTHM-TRACE, BIOCHEM-AI-PRO, FraudGuard.",
     images: ["/opengraph-image"],
   },
   icons: [
@@ -109,7 +108,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
+        <body
         className={cn(
           Glancyr.variable,
           Glancyr700.variable,
@@ -121,22 +120,14 @@ export default function RootLayout({
           attribute="class"
           defaultTheme="dark"
           enableSystem={false}
+          storageKey="ramkishor-theme-v3"
         >
           <MotionProvider>
-            {children}
-            <Analytics />
-            <div className="pointer-events-none fixed inset-0 size-full overflow-hidden -z-10">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.06),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(6,182,212,0.05),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.16),transparent_60%),radial-gradient(ellipse_at_bottom_right,rgba(6,182,212,0.12),transparent_55%)]" />
-              <GridPattern
-                numSquares={18}
-                maxOpacity={0.11}
-                duration={5}
-                className={cn(
-                  "[mask-image:radial-gradient(900px_circle_at_center,white,transparent)] w-full",
-                  "inset-x-0 inset-y-0 h-full skew-y-6 fill-blue-500/10 stroke-slate-300/60 dark:fill-cyan-400/20 dark:stroke-blue-400/15"
-                )}
-              />
-            </div>
+            <ResumeModalProvider>
+              <UniverseBackdrop />
+              {children}
+              <Analytics />
+            </ResumeModalProvider>
           </MotionProvider>
         </ThemeProvider>
       </body>

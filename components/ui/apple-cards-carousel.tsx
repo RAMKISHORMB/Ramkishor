@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import Image, { ImageProps } from "next/image";
 import Link from "next/link";
 import { ArrowTopRightIcon, GitHubLogoIcon } from "@radix-ui/react-icons";
-import ProjectVisual from "../FeaturedProjects/ProjectVisual";
+import ProjectVisual from "../project-laboratory/ProjectVisual";
 
 interface CarouselProps {
   items: React.ReactElement[];

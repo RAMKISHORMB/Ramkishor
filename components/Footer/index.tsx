@@ -1,44 +1,54 @@
 import React from "react";
 import Link from "next/link";
+import { ArrowUp } from "lucide-react";
 import { education, profile } from "@/constants";
 
 const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-8 border-t border-slate-200/80 dark:border-blue-500/20 pt-5 pb-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-slate-500 dark:text-slate-400">
-      <div className="text-center sm:text-left space-y-1">
-        <p className="text-slate-700 dark:text-slate-300 font-semibold">
-          {profile.name} · {profile.headline}
+    <footer className="mt-4 border-t border-slate-200/80 dark:border-slate-800 pt-6 pb-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500 dark:text-slate-400">
+      <div className="text-center md:text-left space-y-1">
+        <p className="text-slate-800 dark:text-slate-200 font-semibold">
+          {profile.name} · {education.degree}
         </p>
         <p>
-          SRM Institute of Science &amp; Technology · Class of{" "}
-          {education.graduationYear} · &copy; {year} {profile.name}
+          {education.institution} · Class of {education.graduationYear} · &copy;{" "}
+          {year}
         </p>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-4">
         <Link
-          href={profile.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded px-1.5 py-0.5 hover:text-blue-600 dark:hover:text-cyan-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400"
+          href="/#about"
+          className="hover:text-blue-600 dark:hover:text-blue-300 transition-colors"
         >
-          GitHub
+          About
         </Link>
         <Link
-          href={profile.linkedinUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded px-1.5 py-0.5 hover:text-blue-600 dark:hover:text-cyan-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400"
+          href="/#projects"
+          className="hover:text-blue-600 dark:hover:text-blue-300 transition-colors"
         >
-          LinkedIn
+          Projects
         </Link>
         <Link
-          href={`mailto:${profile.email}`}
-          className="rounded px-1.5 py-0.5 hover:text-blue-600 dark:hover:text-cyan-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-cyan-400"
+          href="/#achievements"
+          className="hover:text-blue-600 dark:hover:text-blue-300 transition-colors"
         >
-          Email
+          Achievements
+        </Link>
+        <Link
+          href="/#education"
+          className="hover:text-blue-600 dark:hover:text-blue-300 transition-colors"
+        >
+          Education
+        </Link>
+        <Link
+          href="/#home"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition-colors text-slate-700 dark:text-slate-200"
+        >
+          <span>Back to Top</span>
+          <ArrowUp className="size-3" />
         </Link>
       </div>
     </footer>

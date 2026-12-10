@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "RAMKISHOR M B | Full-Stack Developer & Software Engineer";
+  "RAMKISHOR M B | Robotics, AI & Full-Stack Engineering Portfolio";
 export const size = {
   width: 1200,
   height: 630,
@@ -98,7 +98,7 @@ export default function OpenGraphImage() {
               color: "#22D3EE",
             }}
           >
-            Full-Stack Developer & Software Engineer
+            Robotics · Autonomous Systems · AI &amp; Full-Stack Builder
           </div>
           <div
             style={{

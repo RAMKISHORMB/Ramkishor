@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090c12"/>
+      <stop offset="55%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#151c2a"/>
+    </linearGradient>
+    <linearGradient id="blueBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="16" fill="url(#bgGrad)" stroke="#273349" stroke-width="2"/>
+  <g stroke="#1b2436" stroke-width="1">
+    <line x1="0" y1="75" x2="1200" y2="75"/>
+    <line x1="0" y1="150" x2="1200" y2="150"/>
+    <line x1="0" y1="225" x2="1200" y2="225"/>
+    <line x1="200" y1="0" x2="200" y2="300"/>
+    <line x1="400" y1="0" x2="400" y2="300"/>
+    <line x1="600" y1="0" x2="600" y2="300"/>
+    <line x1="800" y1="0" x2="800" y2="300"/>
+    <line x1="1000" y1="0" x2="1000" y2="300"/>
+  </g>
+  <!-- Left emblem -->
+  <rect x="56" y="64" width="96" height="96" rx="20" fill="#0f141e" stroke="#3b82f6" stroke-width="2"/>
+  <path d="M72 88 V76 H84 M124 76 H136 V88 M136 136 V148 H124 M84 148 H72 V136" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M76 112 H88 L95 93 L107 131 L115 105 L122 112 H132" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="127" cy="85" r="4.5" fill="#f59e0b"/>
+
+  <rect x="176" y="62" width="6" height="176" rx="3" fill="url(#blueBar)"/>
+  <text x="204" y="112" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="52" font-weight="800" letter-spacing="2">FORGESIGHT</text>
+  <text x="204" y="148" fill="#38bdf8" font-family="Consolas, monospace" font-size="18" font-weight="600">INTELLIGENT INDUSTRIAL DEFECT DETECTION &amp; AUTONOMOUS ROBOTIC SORTING</text>
+  <text x="204" y="184" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16">YOLOv8n Vision Engine  •  ONNX Runtime Edge AI  •  Deterministic Rules  •  FastAPI + React  •  ESP32 Hardware</text>
+
+  <g transform="translate(204, 210)" font-family="Consolas, monospace" font-size="13" font-weight="600">
+    <rect x="0" y="0" width="134" height="30" rx="6" fill="#10b9811a" stroke="#10b98166"/>
+    <text x="67" y="20" text-anchor="middle" fill="#34d399">PASS (90°)</text>
+    <rect x="148" y="0" width="146" height="30" rx="6" fill="#ef44441a" stroke="#ef444466"/>
+    <text x="221" y="20" text-anchor="middle" fill="#f87171">REJECT (35°)</text>
+    <rect x="308" y="0" width="152" height="30" rx="6" fill="#f59e0b1a" stroke="#f59e0b66"/>
+    <text x="384" y="20" text-anchor="middle" fill="#fbbf24">REVIEW (145°)</text>
+    <rect x="474" y="0" width="230" height="30" rx="6" fill="#3b82f61a" stroke="#3b82f666"/>
+    <text x="589" y="20" text-anchor="middle" fill="#93c5fd">ONNX CPU: 38.76 FPS (320px)</text>
+    <rect x="718" y="0" width="206" height="30" rx="6" fill="#1e293b" stroke="#475569"/>
+    <text x="821" y="20" text-anchor="middle" fill="#cbd5e1">SIM + ESP32 UART/HTTP</text>
+  </g>
+</svg>
