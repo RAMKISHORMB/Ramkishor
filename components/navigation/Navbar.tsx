@@ -92,7 +92,7 @@ export default function FloatingNavbar() {
                     href={item.href}
                     onClick={() => setScrolledId(item.id)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`px-2 py-1.5 rounded-lg text-[11px] xl:text-xs font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                    className={`whitespace-nowrap px-2 py-1.5 rounded-lg text-[11px] xl:text-xs font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                       isActive
                         ? "bg-blue-600/15 text-blue-700 dark:bg-blue-500/20 dark:text-cyan-300 font-semibold"
                         : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-navy-800/80"

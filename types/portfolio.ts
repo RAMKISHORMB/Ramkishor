@@ -157,3 +157,73 @@ export interface ResumeCategory {
   focus: string;
   variants: ResumeVariant[];
 }
+
+export interface SignatureTechLayer {
+  id: string;
+  name: string;
+  role: string;
+  details: string[];
+  accent?: string;
+}
+
+export interface SignatureTimelineStep {
+  step: number;
+  title: string;
+  detail: string;
+  status: string;
+}
+
+export interface SignatureAchievementItem {
+  id:
+    | "queuelab"
+    | "taskops"
+    | "linux-devops-lab"
+    | "orcaster-pr-116"
+    | "published-patent"
+    | "hennge-gip";
+  number: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  statusBadge: string;
+  summary: string;
+  engineeringDetails: string[];
+  verifiedHighlights: string[];
+  techStack: string[];
+  repoUrl?: string;
+  referenceUrl?: string;
+  referenceLabel?: string;
+  scopeNote: string;
+}
+
+export interface QueueLabScenario {
+  id: "normal" | "retry" | "dlq" | "recovery";
+  label: string;
+  badge: string;
+  description: string;
+  packetPath: string[];
+  activeNodeIds: string[];
+  statusLines: string[];
+}
+
+export interface TaskOpsFlowMode {
+  id: "auth-jwt" | "task-crud" | "multi-user";
+  label: string;
+  endpoint: string;
+  summary: string;
+  steps: string[];
+}
+
+export interface LinuxLabCommandDemo {
+  id: "sysmon" | "backup" | "docker" | "healthcheck" | "ci";
+  command: string;
+  category: string;
+  description: string;
+  outputLines: string[];
+}
+
+export interface LinuxLabModuleSummary {
+  code: string;
+  title: string;
+  focus: string;
+}

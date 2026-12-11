@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import SunIntroOverlay from "@/components/hero/SunIntroOverlay";
 import EditorialHero from "@/components/hero/EditorialHero";
 import VisualArchiveSphere from "@/components/archive/VisualArchiveSphere";
+import SignatureAchievementsSection from "@/components/signature-achievements/SignatureAchievementsSection";
 import EditorialAbout from "@/components/about/EditorialAbout";
 import SpecializationsSection from "@/components/specializations/SpecializationsSection";
 import TechnicalSkills from "@/components/skills/TechnicalSkills";
@@ -45,6 +46,7 @@ export default function Page() {
       <div className="flex flex-col">
         <EditorialHero />
         <VisualArchiveSphere />
+        <SignatureAchievementsSection />
         <EditorialAbout />
         <SpecializationsSection />
         <TechnicalSkills />

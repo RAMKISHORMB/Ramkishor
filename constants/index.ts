@@ -11,11 +11,15 @@ import type {
 
 export const navLinks: NavItem[] = [
   { id: "home", label: "Home", href: "/#home" },
-  { id: "archive", label: "Showcase", href: "/#archive" },
-  { id: "about", label: "About", href: "/#about" },
+  {
+    id: "signature-achievements",
+    label: "Highlights",
+    href: "/#signature-achievements",
+  },
+  { id: "projects", label: "Projects", href: "/#projects" },
+  { id: "open-source", label: "Open Source", href: "/#open-source" },
   { id: "skills", label: "Skills", href: "/#skills" },
   { id: "experience", label: "Experience", href: "/#experience" },
-  { id: "projects", label: "Projects", href: "/#projects" },
   { id: "achievements", label: "Achievements", href: "/#achievements" },
   { id: "education", label: "Education", href: "/#education" },
   { id: "contact", label: "Contact", href: "/#contact" },
@@ -301,7 +305,16 @@ export const capabilityGroups: CapabilityGroup[] = [
         usedFor: "Strict schema-validated REST APIs and ML inference microservices.",
         howApplied:
           "Architected FastAPI backends with Pydantic v2 schemas, rate limiting, and audit logging.",
-        projects: ["CLAVE", "ForgeSight", "RHYTHM-TRACE"],
+        projects: ["QueueLab", "TaskOps", "RHYTHM-TRACE", "CLAVE"],
+        level: "Applied Systems",
+      },
+      {
+        id: "redis-queues",
+        name: "Redis · Async Queues",
+        usedFor: "Asynchronous job dispatch, retry backoff scheduling, and Dead-Letter Queue isolation.",
+        howApplied:
+          "Decoupled API ingress from worker loops with at-least-once processing and orphan lease sweeps.",
+        projects: ["QueueLab"],
         level: "Applied Systems",
       },
       {
@@ -444,11 +457,11 @@ export const capabilityGroups: CapabilityGroup[] = [
       },
       {
         id: "git-docker-linux",
-        name: "Docker · Git · Linux",
-        usedFor: "Multi-container orchestration, CI checks & reproducible builds.",
+        name: "Docker · Nginx · Linux · CI",
+        usedFor: "Multi-container orchestration, reverse proxies, shell automation & reproducible CI checks.",
         howApplied:
-          "Shipped containerized FastAPI + PostgreSQL + React/Nginx stacks with automated CI checks.",
-        projects: ["ForgeSight", "RHYTHM-TRACE", "BioChemX"],
+          "Shipped containerized FastAPI + PostgreSQL + React/Nginx stacks alongside 18 Linux & DevOps lab modules and upstream PR checks.",
+        projects: ["TaskOps", "QueueLab", "Linux Lab", "Orcaster PR #116"],
         level: "Applied Systems",
       },
     ],
